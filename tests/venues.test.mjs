@@ -32,7 +32,7 @@ process.env.ADMIN_PASSWORD_HASH=`pbkdf2-sha256$600000$${salt}$${pbkdf2Sync(passw
 const {default:venue}=await import('../netlify/functions/api.mjs');
 const origin='https://test.example';
 async function call(handler,path,method='GET',body,headers={}){
-  return handler(new Request(origin+path,{method,headers:{origin,'content-type':'application/json',...headers},...(body===undefined?{}:{body:JSON.stringify(body)})}),{ip:'192.0.2.1'});
+  return handler(new Request(origin+path,{method,headers:{origin,'content-type':'application/json',...headers},...(body===undefined?{}:{body:JSON.stringify(body)})}),{ip:'192.0.2.1',deploy:{context:'production'}});
 }
 let cookie,csrf,venueConfig;
 test('standalone routes and initial menu',async()=>{

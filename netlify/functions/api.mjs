@@ -1,5 +1,6 @@
 import { sanitizeImage } from '../lib/images.mjs';
-import { getStore } from "../lib/storage.mjs";
+import { getStore, withDeployStorage } from "../lib/storage.mjs";
+import { projectPublicConfig } from '../lib/public-config.mjs';
 import { HttpError, configured, session, login, logout, cookie, sameOrigin, csrfCheck, limit, boundedRequest, readJSON, safeTree, secureResponse, conditionalJSON } from '../lib/security.mjs';
 import { INITIAL_CONFIG } from "../lib/initial-config.mjs";
 
@@ -681,7 +682,7 @@ async function route(request, context) {
   if (!['GET','POST','PUT'].includes(method)) throw new HttpError(405, 'Método no permitido.', { Allow: 'GET, POST, PUT' });
   if (method !== 'GET') sameOrigin(request);
   if (method === 'GET' && path === '/health') return json({ ok:true, edition:'standard', security:2 });
-  if (method === 'GET' && path === '/config') { const data=await loadConfig();delete data._revision;return json(data); }
+  if (method === 'GET' && path === '/config') return json(projectPublicConfig(await loadConfig()));
   if (method === 'GET' && path.startsWith('/images/')) return serveImage(request);
   if (method === 'POST' && path === '/login') {
     const result=await login(request,context);
@@ -717,7 +718,7 @@ async function route(request, context) {
   throw new HttpError(404,'Ruta no disponible en la edición estándar.');
 }
 export default async function handler(request,context={}) {
-  try { return secureResponse(await route(request,context)); }
+  try { return secureResponse(await withDeployStorage(context, () => route(request,context))); }
   catch(error) {
     if(error instanceof HttpError) return secureResponse(json({ok:false,error:error.message},error.status,error.headers));
     if(error instanceof ValidationError || error instanceof SyntaxError || error instanceof URIError) return secureResponse(json({ok:false,error:error instanceof ValidationError?error.message:'Solicitud inválida.'},400));

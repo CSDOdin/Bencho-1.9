@@ -30,3 +30,7 @@ Netlify Blobs usa almacenes `bencho19-*` y la sesión `__Host-bencho19_admin`. N
 ## Navegación y privacidad
 
 El selector marca una categoría a la vez según su posición bajo la cabecera. Mantiene la elección durante el desplazamiento y permite interrumpirlo con rueda, tacto o teclado. El aviso de cookies se muestra desde el inicio en una tarjeta fija y compacta, se oculta al abrir el carrito y recuerda la elección.
+
+## Aislamiento del catálogo
+
+La carta pública solo incluye campos usados por la tienda y omite las categorías y los productos ocultos. Los agotados siguen visibles. Netlify conserva los nombres de los almacenes en producción; previews, otros despliegues y llamadas sin contexto usan almacenes separados con sufijo `-preview`. Configura las credenciales administrativas solo en producción salvo que uses credenciales de prueba separadas.
